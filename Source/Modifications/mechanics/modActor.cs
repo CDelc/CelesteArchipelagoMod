@@ -5,6 +5,7 @@ using Celeste.Mod.StrawberryJam2021.Entities;
 using Celeste.Mod.VortexHelper.Entities;
 using FactoryHelper.Entities;
 using FlaglinesAndSuch;
+using Microsoft.Xna.Framework;
 using Monocle;
 using MonoMod.RuntimeDetour;
 using System;
@@ -125,19 +126,29 @@ namespace Celeste.Mod.CelesteArchipelago.Modifications.mechanics
 
         private static void modActor_Update(orig_Update orig, Actor self)
         {
-            orig(self);
 
-            if (!CelesteArchipelagoModule.shouldModMechanics) return;
+            if (!CelesteArchipelagoModule.shouldModMechanics)
+            {
+                orig(self);
+                return;
+            }
+            FieldInfo spriteField = self.GetType() == ThrowBoxType ? getImageField((ThrowBox)self) : getSpriteField(self);
 
             if (!isActive(self))
             {
-                FieldInfo spriteField = self.GetType() == ThrowBoxType ? getImageField((ThrowBox)self) : getSpriteField(self);
                 Disable(self, spriteField);
+                CelesteArchipelagoModule.DeactivatedMechanics.Add(self);
             }
-            //else if(!isDestroyedJelly(self))
-            //{
-            //    Enable(self, spriteField);
-            //}
+            else if(CelesteArchipelagoModule.DeactivatedMechanics.Contains(self))
+            {
+                Enable(self, spriteField);
+                CelesteArchipelagoModule.DeactivatedMechanics.Remove(self);
+                orig(self);
+            }
+            else
+            {
+                orig(self);
+            }
         }
 
         private static bool isActive(Actor self)
@@ -193,10 +204,7 @@ namespace Celeste.Mod.CelesteArchipelago.Modifications.mechanics
             {
                 Image image = (Image)spriteField.GetValue(self);
                 self.Collidable = false;
-                image.Color.R = (byte)(0.5f * 255);
-                image.Color.G = (byte)(0.5f * 255);
-                image.Color.B = (byte)(0.5f * 255);
-                image.Color.A = (byte)(0.1f * 255);
+                image.Color = Color.IndianRed * 0.5f;
                 spriteField.SetValue(self, image);
             }
             else if(self.GetType() == PropellerBoxType){
@@ -204,10 +212,7 @@ namespace Celeste.Mod.CelesteArchipelago.Modifications.mechanics
                 self.Collidable = false;
                 foreach(Sprite sprite in sprites)
                 {
-                    sprite.Color.R = (byte)(0.5f * 255);
-                    sprite.Color.G = (byte)(0.5f * 255);
-                    sprite.Color.B = (byte)(0.5f * 255);
-                    sprite.Color.A = (byte)(0.1f * 255);
+                    sprite.Color = Color.IndianRed * 0.5f;
                 }
                 spriteField.SetValue(self, sprites);
             }
@@ -222,10 +227,7 @@ namespace Celeste.Mod.CelesteArchipelago.Modifications.mechanics
                 }
                 Sprite sprite = (Sprite)spriteField.GetValue(self);
                 self.Collidable = false;
-                sprite.Color.R = (byte)(0.5f * 255);
-                sprite.Color.G = (byte)(0.5f * 255);
-                sprite.Color.B = (byte)(0.5f * 255);
-                sprite.Color.A = (byte)(0.1f * 255);
+                sprite.Color = Color.IndianRed * 0.5f;
                 spriteField.SetValue(self, sprite);
             }
         }

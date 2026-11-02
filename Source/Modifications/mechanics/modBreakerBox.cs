@@ -108,7 +108,7 @@ namespace Celeste.Mod.CelesteArchipelago.Modifications.mechanics
         {
             if (CelesteArchipelagoModule.shouldModMechanics && !isActive(self))
             {
-                return DashCollisionResults.Bounce;
+                return DashCollisionResults.NormalCollision;
             }
             else
             {

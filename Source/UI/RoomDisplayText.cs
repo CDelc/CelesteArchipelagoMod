@@ -13,6 +13,7 @@ namespace Celeste.Mod.CelesteArchipelago.UI
     {
         private string roomName;
         private float displayDuration;
+        private bool fadeOut;
         private static readonly Color color = Color.White;
 
         private float alpha = 1f;
@@ -22,9 +23,10 @@ namespace Celeste.Mod.CelesteArchipelago.UI
         private static readonly float XPosition = 65f;
         private static readonly Color OutlineColor = Color.Black;
 
-        public RoomDisplayText(string roomName, float displayDuration = 2f) : base()
+        public RoomDisplayText(string roomName, float displayDuration = 2f, bool fadeOut = true) : base()
         {
             this.roomName = roomName;
+            this.fadeOut = fadeOut;
             this.displayDuration = displayDuration;
 
             base.Tag = Tags.HUD | Tags.TransitionUpdate | Tags.Persistent;
@@ -41,7 +43,7 @@ namespace Celeste.Mod.CelesteArchipelago.UI
                 timer -= Engine.RawDeltaTime;
                 yield return null;
             }
-            while (alpha > 0f)
+            while (alpha > 0f && fadeOut)
             {
                 alpha = Calc.Approach(alpha, 0f, Engine.RawDeltaTime * 4f);
                 yield return null;

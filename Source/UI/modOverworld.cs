@@ -99,7 +99,10 @@ namespace Celeste.Mod.CelesteArchipelago.UI
         static void OnOverworldBegin(On.Celeste.Overworld.orig_Begin orig, Overworld self)
         {
             orig(self);
-            ArchipelagoUtils.setUnlockedAreas();
+            if(CelesteArchipelagoModule.IsInArchipelagoSave)
+            {
+                ArchipelagoUtils.setUnlockedAreas();
+            }
         }
         
         static IEnumerator OnEnter(orig_Enter orig, OuiHelper_ChapterSelect_LevelSet self, Oui from)

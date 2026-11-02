@@ -17,7 +17,6 @@ namespace Celeste.Mod.CelesteArchipelago
             new modOuiChapterPanel(),
             new modStrawberry(),
             new modCrystalHeart(),
-            new modRoom(),
             new modPlayer(),
             new modSpring(),
             new modTrafficBlocks(),

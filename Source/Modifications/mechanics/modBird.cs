@@ -10,20 +10,35 @@ namespace Celeste.Mod.CelesteArchipelago.Modifications.mechanics
 {
     internal class modBird : IGameModification
     {
+
+        private static Color? color = null;
+
         public override void Load()
         {
             On.Celeste.FlingBird.OnPlayer += modFlingBird_OnPlayer;
             On.Celeste.FlingBird.Render += modFlingBird_Render;
+            On.Celeste.FlingBird.Update += modFlingBird_Update;
             On.Celeste.FlingBirdIntro.OnPlayer += modFlingBirdIntro_OnPlayer;
             On.Celeste.FlingBirdIntro.Update += modFlingBirdIntro_Update;
+            
         }
 
         public override void Unload()
         {
             On.Celeste.FlingBird.OnPlayer -= modFlingBird_OnPlayer;
             On.Celeste.FlingBird.Render -= modFlingBird_Render;
+            On.Celeste.FlingBird.Update -= modFlingBird_Update;
             On.Celeste.FlingBirdIntro.OnPlayer -= modFlingBirdIntro_OnPlayer;
             On.Celeste.FlingBirdIntro.Update -= modFlingBirdIntro_Update;
+        }
+
+        private void modFlingBird_Update(On.Celeste.FlingBird.orig_Update orig, FlingBird self)
+        {
+            if(!CelesteArchipelagoModule.shouldModMechanics || ArchipelagoMapper.mechanicEnabled(ArchipelagoMapper.Mechanic.FLYING_BIRD))
+            {
+                orig(self);
+                return;
+            }
         }
 
         private void modFlingBird_OnPlayer(On.Celeste.FlingBird.orig_OnPlayer orig, FlingBird self, Player player)
@@ -40,19 +55,18 @@ namespace Celeste.Mod.CelesteArchipelago.Modifications.mechanics
 
             if (!CelesteArchipelagoModule.shouldModMechanics) return;
 
+            if (!CelesteArchipelagoModule.SpriteColors.ContainsKey(self))
+            {
+                CelesteArchipelagoModule.SpriteColors.Add(self, self.sprite.Color);
+            }
+
             if (!ArchipelagoMapper.mechanicEnabled(ArchipelagoMapper.Mechanic.FLYING_BIRD))
             {
-                self.sprite.Color.R = (byte)(0.7f * 255.0f);
-                self.sprite.Color.G = (byte)(0.0f * 255.0f);
-                self.sprite.Color.B = (byte)(0.0f * 255.0f);
-                self.sprite.Color.A = (byte)(0.2f * 255.0f);
+                self.sprite.Color = Color.IndianRed * 0.5f;
             }
             else
             {
-                self.sprite.Color.R = (byte)255;
-                self.sprite.Color.G = (byte)255;
-                self.sprite.Color.B = (byte)255;
-                self.sprite.Color.A = (byte)255;
+                self.sprite.Color = CelesteArchipelagoModule.SpriteColors[self];
             }
         }
 
@@ -66,23 +80,26 @@ namespace Celeste.Mod.CelesteArchipelago.Modifications.mechanics
 
         private static void modFlingBirdIntro_Update(On.Celeste.FlingBirdIntro.orig_Update orig, FlingBirdIntro self)
         {
-            orig(self);
 
-            if (!CelesteArchipelagoModule.shouldModMechanics) return;
+            if (!CelesteArchipelagoModule.shouldModMechanics)
+            {
+                orig(self);
+                return;
+            }
+
+            if (!CelesteArchipelagoModule.SpriteColors.ContainsKey(self))
+            {
+                CelesteArchipelagoModule.SpriteColors.Add(self, self.Sprite.Color);
+            }
 
             if (!ArchipelagoMapper.mechanicEnabled(ArchipelagoMapper.Mechanic.FLYING_BIRD))
             {
-                self.Sprite.Color.R = (byte)(0.7f * 255.0f);
-                self.Sprite.Color.G = (byte)(0.0f * 255.0f);
-                self.Sprite.Color.B = (byte)(0.0f * 255.0f);
-                self.Sprite.Color.A = (byte)(0.2f * 255.0f);
+                self.Sprite.Color = Color.IndianRed * 0.5f;
             }
             else
             {
-                self.Sprite.Color.R = (byte)255;
-                self.Sprite.Color.G = (byte)255;
-                self.Sprite.Color.B = (byte)255;
-                self.Sprite.Color.A = (byte)255;
+                self.Sprite.Color = CelesteArchipelagoModule.SpriteColors[self];
+                orig(self);
             }
         }
     }

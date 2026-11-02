@@ -323,10 +323,24 @@ namespace Celeste.Mod.CelesteArchipelago.ArchipelagoData
         // Checks if a specific Mechanic is enabled
         public static bool mechanicEnabled(Mechanic mechanic)
         {
-            if (!CelesteArchipelagoModule.IsInArchipelagoSave || ArchipelagoUtils.isGymSID(SaveData.Instance.CurrentSession.Area.SID))
+            if (ArchipelagoUtils.isGymSID(SaveData.Instance.CurrentSession.Area.SID))
             {
                 return true;
             }
+
+#if DEBUG
+            else if (CelesteArchipelagoModule.Settings.Debug)
+            {
+                return CelesteArchipelagoModule.Settings.IsDebugOverrideEnabled((int)mechanic);
+            }
+#endif
+
+            else if (!CelesteArchipelagoModule.IsInArchipelagoSave)
+            {
+                return true;
+            }
+
+ 
             
             List<int> mapped_mechanics = ArchipelagoManager.Instance.item_mapping[(int)mechanic];
             foreach(int mech in mapped_mechanics)

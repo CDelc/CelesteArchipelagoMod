@@ -1,7 +1,10 @@
 ﻿using Celeste.Mod.CelesteArchipelago.ArchipelagoData;
 using Celeste.Mod.CelesteArchipelago.Modifications;
 using FMOD.Studio;
+using Microsoft.Xna.Framework;
+using Monocle;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 
@@ -9,7 +12,7 @@ namespace Celeste.Mod.CelesteArchipelago;
 
 public class CelesteArchipelagoModule : EverestModule {
 
-    public static readonly string MOD_VERSION = "1.3.2";
+    public static readonly string MOD_VERSION = "1.3.3";
     public static readonly string APWORLD_MINIMUM_VERSION = "1.3.2";
 
     private const string OpenWorldModID = "Archipelago Open World"; // This is here to prevent conflicts
@@ -37,7 +40,10 @@ public class CelesteArchipelagoModule : EverestModule {
     }
 
     public static bool IsInArchipelagoSave => global::Celeste.SaveData.Instance != null && global::Celeste.SaveData.Instance.FileSlot == Constants.SAVE_ID;
-    public static bool shouldModMechanics => IsInArchipelagoSave;
+    public static bool shouldModMechanics => IsInArchipelagoSave || Settings.Debug;
+
+    public static HashSet<object> DeactivatedMechanics = new HashSet<object>();
+    public static Dictionary<object, Color> SpriteColors = new Dictionary<object, Color>();
 
     public override void Load() {
 
@@ -88,5 +94,23 @@ public class CelesteArchipelagoModule : EverestModule {
             if (type != null) return type;
         }
         return null;
+    }
+
+    public override void CreateModMenuSection(TextMenu menu, bool inGame, EventInstance snapshot)
+    {
+        base.CreateModMenuSection(menu, inGame, snapshot);
+
+#if DEBUG
+        List<ArchipelagoMapper.Mechanic> mechanics = Enum.GetValues(typeof(ArchipelagoMapper.Mechanic)).Cast<ArchipelagoMapper.Mechanic>()
+            .Where(v => (int)v < 1000).ToList<ArchipelagoMapper.Mechanic>();
+
+        menu.Add(new TextMenu.SubHeader("Debug Overrides [CELETE ARCHIPELAGO DEBUG MODE MUST BE ON]"));
+        foreach (ArchipelagoMapper.Mechanic mech in mechanics)
+        {
+            int captured = (int)mech;
+            menu.Add(new TextMenu.OnOff($"{captured}: {mech.ToString()}", Settings.IsDebugOverrideEnabled(captured))
+                .Change(on => Settings.DebugMechanicUnlocks[captured] = on));
+        }
+#endif
     }
 }

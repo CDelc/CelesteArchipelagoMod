@@ -1,4 +1,5 @@
 ﻿using Celeste.Mod.CelesteArchipelago.ArchipelagoData;
+using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -31,16 +32,23 @@ namespace Celeste.Mod.CelesteArchipelago.Modifications.mechanics
 
         private static void modBadelineBoost_Update(On.Celeste.BadelineBoost.orig_Update orig, BadelineBoost self)
         {
+            if(!CelesteArchipelagoModule.SpriteColors.ContainsKey(self))
+            {
+                CelesteArchipelagoModule.SpriteColors.Add(self, self.sprite.Color);
+            }
             if (!ArchipelagoMapper.mechanicEnabled(ArchipelagoMapper.Mechanic.BADELINE_ORB) && CelesteArchipelagoModule.shouldModMechanics)
             {
-                self.sprite.Color = Microsoft.Xna.Framework.Color.DarkRed;
+                self.sprite.Color = Color.IndianRed * 0.5f;
             }
             else if(CelesteArchipelagoModule.shouldModMechanics)
             {
-                self.sprite.Color = Microsoft.Xna.Framework.Color.White;
+                self.sprite.Color = CelesteArchipelagoModule.SpriteColors[self];
+                orig(self);
             }
-
-            orig(self);
+            else if(!CelesteArchipelagoModule.shouldModMechanics)
+            {
+                orig(self);
+            }
         }
     }
 }

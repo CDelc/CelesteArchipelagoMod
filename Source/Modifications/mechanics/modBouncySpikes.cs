@@ -1,5 +1,6 @@
 ﻿using Celeste.Mod.CelesteArchipelago.ArchipelagoData;
 using Celeste.Mod.HonlyHelper;
+using Microsoft.Xna.Framework;
 using Monocle;
 using MonoMod.RuntimeDetour;
 using System;
@@ -36,18 +37,38 @@ namespace Celeste.Mod.CelesteArchipelago.Modifications.mechanics
         {
             if (CelesteArchipelagoModule.shouldModMechanics && !ArchipelagoMapper.mechanicEnabled(ArchipelagoMapper.Mechanic.BOUNCY_SPIKES))
             {
+                CelesteArchipelagoModule.DeactivatedMechanics.Add(self);
                 self.Collidable = false;
                 foreach(Component c in self.Components)
                 {
                     if (c.GetType() == typeof(Image))
                     {
-                        ((Image)c).SetColor(new Microsoft.Xna.Framework.Color(50, 0, 0, 0.5f));
+                        if(!CelesteArchipelagoModule.SpriteColors.ContainsKey(c))
+                        {
+                            CelesteArchipelagoModule.SpriteColors.Add(c, ((Image)c).Color);
+                        }
+                        ((Image)c).SetColor(Color.IndianRed * 0.5f);
+                    }
+                }
+            }
+            else if (CelesteArchipelagoModule.DeactivatedMechanics.Contains(self))
+            {
+                CelesteArchipelagoModule.DeactivatedMechanics.Remove(self);
+                self.Collidable = true;
+                foreach (Component c in self.Components)
+                {
+                    if (c.GetType() == typeof(Image))
+                    {
+                        if (CelesteArchipelagoModule.SpriteColors.ContainsKey(c))
+                        {
+                            ((Image)c).SetColor(CelesteArchipelagoModule.SpriteColors[c]);
+                        }
+                        
                     }
                 }
             }
             else
             {
-                self.Collidable = true;
                 orig(self);
             }
         }
