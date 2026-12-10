@@ -12,7 +12,7 @@ namespace Celeste.Mod.CelesteArchipelago;
 
 public class CelesteArchipelagoModule : EverestModule {
 
-    public static readonly string MOD_VERSION = "1.3.3";
+    public static readonly string MOD_VERSION = "1.3.4";
     public static readonly string APWORLD_MINIMUM_VERSION = "1.3.2";
 
     private const string OpenWorldModID = "Archipelago Open World"; // This is here to prevent conflicts
@@ -40,7 +40,12 @@ public class CelesteArchipelagoModule : EverestModule {
     }
 
     public static bool IsInArchipelagoSave => global::Celeste.SaveData.Instance != null && global::Celeste.SaveData.Instance.FileSlot == Constants.SAVE_ID;
+
+#if DEBUG
     public static bool shouldModMechanics => IsInArchipelagoSave || Settings.Debug;
+#else
+    public static bool shouldModMechanics => IsInArchipelagoSave;
+#endif
 
     public static HashSet<object> DeactivatedMechanics = new HashSet<object>();
     public static Dictionary<object, Color> SpriteColors = new Dictionary<object, Color>();
